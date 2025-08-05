@@ -38,6 +38,7 @@ export type MatchSettings = {
   checkOutMode: CheckOutMode;
   randomStartingTeam: boolean;
   randomStartingPlayer: boolean;
+  enableTrophies: boolean;
 };
 
 export type Match = {

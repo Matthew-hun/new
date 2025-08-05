@@ -52,102 +52,98 @@ const TeamCard: FC<TeamCardProps> = ({ team, teamIndex }) => {
     const baseIntensity = isActiveTeam ? 20 : 3;
     return [
       `absolute w-100 h-100 blur-xl rounded-full animate-pulse bg-gradient-to-r from-primary/${baseIntensity} to-secondary/${baseIntensity}`,
-      `absolute w-90 h-90 blur-xl rounded-full animate-pulse delay-300 bg-gradient-to-r from-primary/${
-        baseIntensity + 5
+      `absolute w-90 h-90 blur-xl rounded-full animate-pulse delay-300 bg-gradient-to-r from-primary/${baseIntensity + 5
       } to-secondary/${baseIntensity + 5}`,
-      `absolute w-80 h-80 rounded-full animate-pulse delay-150 bg-gradient-to-r from-primary/${
-        baseIntensity + 10
+      `absolute w-80 h-80 rounded-full animate-pulse delay-150 bg-gradient-to-r from-primary/${baseIntensity + 10
       } to-secondary/${baseIntensity + 10}`,
-      `absolute w-60 h-60 rounded-full animate-pulse delay-500 bg-gradient-to-r from-primary/${
-        baseIntensity + 15
+      `absolute w-60 h-60 rounded-full animate-pulse delay-500 bg-gradient-to-r from-primary/${baseIntensity + 15
       } to-secondary/${baseIntensity + 15}`,
     ];
   }, [isActiveTeam]);
 
   return (
-    <div
-      onClick={() => SetCurrentTeamIndex(teamIndex)}
-      className={`${
-        isActiveTeam
+    <div className="flex">
+      <div
+        onClick={() => SetCurrentTeamIndex(teamIndex)}
+        className={`${isActiveTeam
           ? "bg-gradient-to-br from-primary to-gray-800"
           : "bg-white/10"
-      } relative flex flex-col items-center gap-6 p-8 rounded-2xl min-w-120 cursor-pointer transition-all duration-300 hover:scale-[1.02]`}
-    >
-      <div id="remainingScore" className="flex-1/2">
-        {match?.winnerTeamIndex === teamIndex && (
-          <div className="absolute -right-6 -top-6 rotate-45">
-            <FaCrown size={70} />
-          </div>
-        )}
-        <div className="relative my-12 flex items-center justify-center z-2">
-          <Progress
-            type="dashboard"
-            steps={winsNeeded}
-            percent={progressPercent}
-            showInfo={false}
-            trailColor="transparent"
-            strokeWidth={10}
-            size={280}
-            className="absolute z-100"
-          />
-
-          {/* Glow rings */}
-          {glowRingClasses.map((className, index) => (
-            <div key={index} className={className} />
-          ))}
-
-          {/* Rotating ring for active team - nagyobb */}
-          {isActiveTeam && (
-            <div
-              className="absolute w-74 h-74 rounded-full border-3 border-dashed border-primary-400/60 animate-spin"
-              style={{ animationDuration: "40s" }}
-            />
+          } relative flex flex-col items-center gap-6 p-8 rounded-2xl min-w-120 cursor-pointer transition-all duration-300 hover:scale-[1.02]`}
+      >
+        <div id="remainingScore" className="flex-1/2">
+          {match?.winnerTeamIndex === teamIndex && (
+            <div className="absolute -right-6 -top-6 rotate-45">
+              <FaCrown size={70} />
+            </div>
           )}
+          <div className="relative my-12 flex items-center justify-center z-2">
+            <Progress
+              type="dashboard"
+              steps={winsNeeded}
+              percent={progressPercent}
+              showInfo={false}
+              trailColor="transparent"
+              strokeWidth={8}
+              size={270}
+              className="absolute z-100"
+            />
 
-          {/* Main score circle - nagyobb */}
-          <div
-            className={`relative w-52 h-52 rounded-full bg-gradient-to-br from-gray-900 via-black to-gray-900 shadow-2xl flex items-center justify-center z-10 transition-all duration-300 ${
-              isActiveTeam
+            {/* Glow rings */}
+            {glowRingClasses.map((className, index) => (
+              <div key={index} className={className} />
+            ))}
+
+            {/* Rotating ring for active team - nagyobb */}
+            {isActiveTeam && (
+              <div
+                className="absolute w-74 h-74 rounded-full border-3 border-dashed border-primary-400/60 animate-spin"
+                style={{ animationDuration: "40s" }}
+              />
+            )}
+
+            {/* Main score circle - nagyobb */}
+            <div
+              className={`relative w-52 h-52 rounded-full bg-gradient-to-br from-gray-900 via-black to-gray-900 shadow-2xl flex items-center justify-center z-10 transition-all duration-300 ${isActiveTeam
                 ? "border-4 border-primary/60 shadow-primary/30"
                 : "border-4 border-primary/20"
-            }`}
-          >
-            <div
-              className={`absolute inset-2 rounded-full blur-sm ${
-                isActiveTeam
+                }`}
+            >
+              <div
+                className={`absolute inset-2 rounded-full blur-sm ${isActiveTeam
                   ? "bg-gradient-to-r from-primary/25 to-secondary/25"
                   : "bg-gradient-to-r from-primary/8 to-secondary/8"
-              }`}
-            />
-            <span className="relative block text-7xl font-black bg-gradient-to-br from-white via-primary-100 to-primary-200 bg-clip-text text-transparent z-20">
-              {remainingScore}
-            </span>
+                  }`}
+              />
+              <span className="relative block text-7xl font-black bg-gradient-to-br from-white via-primary-100 to-primary-200 bg-clip-text text-transparent z-20">
+                {remainingScore}
+              </span>
+            </div>
           </div>
+
+          <CheckOut team={team} />
         </div>
+        <div
+          id="info"
+          className="w-full h-full flex-1/2 flex flex-col items-center justify-end gap-4"
+        >
+          {/* Players */}
+          <div className="w-full flex justify-center gap-4">
+            {players.map((player, playerIndex) => (
+              <PlayerCard
+                key={`${teamId}-${playerIndex}`} // Jobb key a re-renderek elkerülésére
+                player={player}
+                playerIndex={playerIndex}
+                teamIndex={teamIndex}
+              />
+            ))}
+          </div>
 
-        <CheckOut team={team} />
-      </div>
-      <div
-        id="info"
-        className="w-full h-full flex-1/2 flex flex-col items-center justify-end gap-4"
-      >
-        {/* Players */}
-        <div className="w-full flex justify-center gap-3">
-          {players.map((player, playerIndex) => (
-            <PlayerCard
-              key={`${teamId}-${playerIndex}`} // Jobb key a re-renderek elkerülésére
-              player={player}
-              playerIndex={playerIndex}
-              teamIndex={teamIndex}
-            />
-          ))}
+          {/* Statistics */}
+          <TeamStatistics team={team} />
+
+          {/* Score History */}
+          <ScoreHistory teamIndex={teamIndex} />
         </div>
-
-        {/* Statistics */}
-        <TeamStatistics team={team} />
-
-        {/* Score History */}
-        <ScoreHistory teamIndex={teamIndex} />
       </div>
     </div>
   );

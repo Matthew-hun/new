@@ -54,6 +54,7 @@ export default function Home() {
       match?.matchSettings.randomStartingTeam,
       match?.matchSettings.randomStartingPlayer,
       match?.matchSettings.checkOutMode,
+      match.matchSettings.enableTrophies,
     );
     setNextMatchOpen(false);
   };
@@ -170,26 +171,17 @@ export default function Home() {
       }}
     >
       {contextHolder}
-      <Modal
+      <Drawer
         className="w-full"
-        footer={null}
+        placement="left"
         title="Game settings"
         closable={{ "aria-label": "Custom Close Button" }}
+        width="30%"
         open={isGameSettingsOpen}
-        onOk={handleOkGameSettings}
-        onCancel={handleCancelGameSettings}
-        style={{ top: 20 }}
-        width={{
-          xs: "90%",
-          sm: "80%",
-          md: "70%",
-          lg: "60%",
-          xl: "50%",
-          xxl: "40%",
-        }}
+        onClose={handleCancelGameSettings}
       >
         <GameSetup Close={handleOkGameSettings} />
-      </Modal>
+      </Drawer>
       <Modal
         className="w-full"
         title="Next Match"
@@ -213,7 +205,7 @@ export default function Home() {
         onClose={onCloseDrawer}
         open={openDrawer}
         size="large"
-        width="80%"
+        width="30%"
       >
         <MatchStats />
       </Drawer>

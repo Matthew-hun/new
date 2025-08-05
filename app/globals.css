@@ -14,6 +14,7 @@
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
+
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
@@ -43,6 +44,22 @@
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
     background-color: var(--color-primary-hover);
   }
+
+  .rarity-common {
+    @apply drop-shadow-[0_0_8px_var(--color-common)];
+  }
+
+  .rarity-rare {
+    @apply drop-shadow-[0_0_8px_var(--color-rare)];
+  }
+
+  .rarity-epic {
+    @apply drop-shadow-[0_0_8px_var(--color-epic)];
+  }
+
+  .rarity-legendary {
+    @apply drop-shadow-[0_0_8px_var(--color-legendary)];
+  }
 }
 
 
@@ -60,11 +77,17 @@
 
   --color-progress: #54e3c6;
   --color-remainingProgress: #62748e;
+
+  --color-common: #B0BEC5;
+  --color-rare: #42A5F5;
+  --color-epic: #7E57C2;
+  --color-legendary: #FFB300;
 }
 
 /* Ant Design Select - teljes sötét dropdown */
 .ant-select-dropdown {
-  background-color: #1f2937 !important; /* Tailwind gray-800 */
+  background-color: #1f2937 !important;
+  /* Tailwind gray-800 */
 }
 
 .ant-select-item-option {
@@ -72,7 +95,8 @@
 }
 
 .ant-select-item-option-active {
-  background-color: #374151 !important; /* Tailwind gray-700 */
+  background-color: #374151 !important;
+  /* Tailwind gray-700 */
 }
 
 .ant-checkbox-checked .ant-checkbox-inner {
@@ -84,4 +108,3 @@
 .ant-notification-notice-description {
   color: #000 !important;
 }
-

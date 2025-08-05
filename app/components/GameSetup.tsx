@@ -37,6 +37,7 @@ const GameSetup: FC<GameSetupProps> = ({Close}) => {
   const [randomStartingPlayer, setRandomStartingPlayer] =
     useState<boolean>(false);
   const [checkOutMode, setCheckOutMode] = useState<CheckOutMode>('Simple');
+  const [enableTrophies, setEnableTrophies] = useState<boolean>(false);
 
   useEffect(() => {
     const localStorageMatch = localStorage.getItem("match");
@@ -50,6 +51,7 @@ const GameSetup: FC<GameSetupProps> = ({Close}) => {
       setLegs(parsedMatch.matchSettings.legs);
       setRandomStartingTeam(parsedMatch.matchSettings.randomStartingTeam);
       setRandomStartingPlayer(parsedMatch.matchSettings.randomStartingPlayer);
+      setEnableTrophies(parsedMatch.matchSettings.enableTrophies);
     }
   }, []);
 
@@ -63,6 +65,10 @@ const GameSetup: FC<GameSetupProps> = ({Close}) => {
 
   const handleRandomStartingPlayer: CheckboxProps["onChange"] = (e) => {
     setRandomStartingPlayer(e.target.checked);
+  };
+
+  const handleEnableTrophies: CheckboxProps["onChange"] = (e) => {
+    setEnableTrophies(e.target.checked);
   };
 
   useEffect(() => {
@@ -242,7 +248,8 @@ const GameSetup: FC<GameSetupProps> = ({Close}) => {
       startingScore,
       randomStartingTeam,
       randomStartingPlayer,
-      checkOutMode
+      checkOutMode,
+      enableTrophies
     );
 
     Close();
@@ -331,6 +338,14 @@ const GameSetup: FC<GameSetupProps> = ({Close}) => {
               onChange={handleRandomStartingPlayer}
             >
               Random Player
+            </Checkbox>
+
+            <Checkbox
+              className="text-white"
+              checked={enableTrophies}
+              onChange={handleEnableTrophies}
+            >
+              Enable Trophies
             </Checkbox>
           </div>
         </div>

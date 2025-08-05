@@ -28,7 +28,7 @@ const CheckOut: FC<CheckOutProps> = ({ team }) => {
       <ul className="w-full flex flex-col justify-center items-center gap-2 p-4">
         {[...possibleCheckOut].slice(0, 2).map((checkOut, i) => {
         return (
-          <li key={i} className={`${match?.currentTeamIndex == teamId ? "bg-gray-800/10" : "bg-gray-500/10"} w-full flex items-center justify-center gap-2 rounded-md p-2`}>
+          <li key={i} className={`${match?.currentTeamIndex == teamId ? "bg-gray-800/10" : "bg-gray-500/10"} w-full font-bold flex items-center justify-center gap-2 rounded-md p-2`}>
             {checkOut.map((dart) => {
               return <span className="text-3xl text-center">{dart.label}</span>;
             })}

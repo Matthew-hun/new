@@ -11,7 +11,7 @@ import useMatch from '../hooks/MatchProvider';
 import { Card, Statistic } from 'antd';
 
 const MatchStats = () => {
-  const { match, GetPlayerScores } = useMatch();
+  const { match, GetPlayerMatchScores } = useMatch();
 
   if (!match) return null;
 
@@ -19,7 +19,7 @@ const MatchStats = () => {
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-6">
       {match.teams.map((team, teamIndex) =>
         team.players.map((player, playerIndex) => {
-          const scores = GetPlayerScores(teamIndex, player.playerId);
+          const scores = GetPlayerMatchScores(teamIndex, player.playerId);
 
           return (
             <div

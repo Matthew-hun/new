@@ -49,7 +49,8 @@ export default function useMatch() {
     startingScore: number,
     randomStartingTeam: boolean,
     randomStartingPlayer: boolean,
-    checkOutMode: CheckOutMode
+    checkOutMode: CheckOutMode,
+    enableTrophies: boolean,
   ) => {
     // Biztosítsuk, hogy a csapatok teljesen tiszták legyenek
     const cleanTeams: Team[] = teams.map((team, index) => ({
@@ -93,6 +94,7 @@ export default function useMatch() {
         checkOutMode: checkOutMode,
         randomStartingTeam: randomStartingTeam,
         randomStartingPlayer: randomStartingPlayer,
+        enableTrophies: enableTrophies
       },
       winnerTeamIndex: undefined,
     };
@@ -122,31 +124,58 @@ export default function useMatch() {
       throw new Error("You can't score more than remaining points");
     }
 
-    const currentTeam = match.teams[match.currentTeamIndex];
+    // 1. Dobás hozzáadása
+    AddScore(score);
 
-    if (IsMatchOver()) {
-      Over();
-      return;
-    }
+    // 2. Ellenőrzés, hogy most lett-e 0 a csapat pontja
+    const newRemaining = remaining - score;
 
-    if (IsLegOver(score)) {
-      currentTeam.wins++;
+    if (newRemaining === 0) {
+      // 3. Növeld a győzelmek számát
+      const updatedTeams: Team[] = match.teams.map((team) => {
+        if (team.teamId === match.teams[match.currentTeamIndex].teamId) {
+          return {
+            ...team,
+            wins: team.wins + 1,
+          };
+        }
+        return team;
+      });
 
+      // 4. Prompt bekérés
       const dobasokSzama = await GetThrownDartsToCheckOut();
-      AddThrownDartsToCheckOut(dobasokSzama);
 
-      if (IsMatchOver()) {
-        saveMatch({ ...match });
-        Over();
+      // 5. MINDEN FRISSÍTÉST EGY HELYEN CSINÁLUNK
+      const updatedLegs = match.legs.map((leg, idx) =>
+        idx === match.currentLegIndex
+          ? { ...leg, thrownDartsToCheckOut: dobasokSzama }
+          : leg
+      );
+
+      const updatedMatch: Match = {
+        ...match,
+        teams: updatedTeams,  // frissített wins
+        legs: updatedLegs,    // frissített thrownDartsToCheckOut
+      };
+
+      // 6. EGYSZER mentjük el az ÖSSZES változtatást
+      setMatch(updatedMatch);
+      saveMatch(updatedMatch);
+
+      // 7. Meccs vége ellenőrzés
+      if (IsMatchOver(updatedMatch)) {
+        Over(updatedMatch);
         return;
       }
 
-      NextLeg();
+      // 8. Következő leg
+      NextLeg(updatedMatch);
     } else {
-      AddScore(score);
+      // Nem volt 0, megyünk tovább a következő csapatra
       IncreaseTeamIndex();
     }
   };
+
 
   const IncreaseTeamIndex = () => {
     if (!match) return;
@@ -173,14 +202,12 @@ export default function useMatch() {
     saveMatch(updatedMatch);
   };
 
-  const Over = () => {
-    if (!match) return;
-
+  const Over = (currentMatch: Match) => {
     setIsRunning(false);
     const winnerTeam = GetWinner();
 
     const updatedMatch: Match = {
-      ...match,
+      ...currentMatch,
       isOver: true,
       winnerTeamIndex: winnerTeam?.teamId,
     };
@@ -202,19 +229,17 @@ export default function useMatch() {
     }
   };
 
-  const IsMatchOver = (): boolean => {
-    if (!match) return false;
-
-    switch (match.matchSettings.mode) {
+  const IsMatchOver = (currentMatch: Match): boolean => {
+    switch (currentMatch.matchSettings.mode) {
       case "First to":
         // First to X esetén bármelyik csapat X leg-et ér el
-        return match.teams.some(
-          (team) => team.wins >= match.matchSettings.legs
+        return currentMatch.teams.some(
+          (team) => team.wins >= currentMatch.matchSettings.legs
         );
 
       case "Best of":
-        const totalLegs = match.matchSettings.legs;
-        const completedLegs = match.teams.reduce(
+        const totalLegs = currentMatch.matchSettings.legs;
+        const completedLegs = currentMatch.teams.reduce(
           (sum, team) => sum + team.wins,
           0
         );
@@ -225,10 +250,10 @@ export default function useMatch() {
         }
 
         // Korai befejezés: ha valaki annyit nyert, hogy már lehetetlen megelőzni
-        const maxWins = Math.max(...match.teams.map((team) => team.wins));
+        const maxWins = Math.max(...currentMatch.teams.map((team) => team.wins));
         const remainingLegs = totalLegs - completedLegs;
         const secondMaxWins =
-          match.teams.map((team) => team.wins).sort((a, b) => b - a)[1] || 0; // A második legtöbb győzelem
+          currentMatch.teams.map((team) => team.wins).sort((a, b) => b - a)[1] || 0; // A második legtöbb győzelem
 
         // Ha a vezető annyival előrébb van, hogy a maradék legekkel sem lehet utolérni
         return maxWins > secondMaxWins + remainingLegs;
@@ -236,11 +261,6 @@ export default function useMatch() {
       default:
         return false;
     }
-  };
-
-  const IsLegOver = (inputScore: number): boolean => {
-    if (!match) return false;
-    return GetRemainingScore(match.currentTeamIndex)! - inputScore === 0;
   };
 
   const AddScore = (inputScore: number) => {
@@ -269,18 +289,18 @@ export default function useMatch() {
     GetScoreHistory(match.currentTeamIndex);
   };
 
-  const NextLeg = () => {
-    if (!match || match.currentLegIndex === undefined) return;
+  const NextLeg = (currentMatch?: Match) => {
+    const matchToUse = currentMatch || match;
+    if (!matchToUse || matchToUse.currentLegIndex === undefined) return;
 
-    const newLegIndex = match.currentLegIndex + 1;
+    const newLegIndex = matchToUse.currentLegIndex + 1;
 
-    // Ellenőrizzük, hogy van-e még leg
-    if (newLegIndex >= match.legs.length) {
+    if (newLegIndex >= matchToUse.legs.length) {
       return;
     }
 
-    const updatedLeg: Leg[] = match.legs.map((leg, i) => {
-      if (i === match.currentLegIndex) {
+    const updatedLeg: Leg[] = matchToUse.legs.map((leg, i) => {
+      if (i === matchToUse.currentLegIndex) {
         return {
           ...leg,
           isFinished: true,
@@ -290,17 +310,17 @@ export default function useMatch() {
     });
 
     const updatedMatch: Match = {
-      ...match,
+      ...matchToUse, // A frissített match-et használjuk
       legs: updatedLeg,
       currentLegIndex: newLegIndex,
-      currentTeamIndex: match.matchSettings.randomStartingTeam
-        ? Math.floor(Math.random() * match.teams.length)
+      currentTeamIndex: matchToUse.matchSettings.randomStartingTeam
+        ? Math.floor(Math.random() * matchToUse.teams.length)
         : 0,
-      teams: match.teams.map((team) => ({
+      teams: matchToUse.teams.map((team) => ({
         ...team,
-        currentPlayerIndex: match.matchSettings.randomStartingPlayer
+        currentPlayerIndex: matchToUse.matchSettings.randomStartingPlayer
           ? Math.floor(Math.random() * team.players.length)
-          : 0, // Új leg-nél visszaállítjuk az első játékosra
+          : 0,
       })),
     };
 
@@ -362,9 +382,9 @@ export default function useMatch() {
     const updatedTeam: Team[] = match.teams.map((team, idx) => {
       return idx == teamIndex
         ? {
-            ...team,
-            currentPlayerIndex: playerIndex,
-          }
+          ...team,
+          currentPlayerIndex: playerIndex,
+        }
         : team;
     });
 
@@ -530,8 +550,6 @@ export default function useMatch() {
       darts.push({ label: `${i}`, value: i, type: types.Simple });
     }
 
-    console.log(darts);
-
     const results = new Set<Dart[]>();
 
     // One dart
@@ -545,7 +563,7 @@ export default function useMatch() {
     darts.forEach((d1) =>
       darts.forEach((d2) => {
         d2.type == match?.matchSettings.checkOutMode &&
-        d1.value + d2.value == remainingScore
+          d1.value + d2.value == remainingScore
           ? results.add([d1, d2])
           : null;
       })
@@ -556,7 +574,7 @@ export default function useMatch() {
       darts.forEach((d2) =>
         darts.forEach((d3) => {
           d3.type == match?.matchSettings.checkOutMode &&
-          d1.value + d2.value + d3.value == remainingScore
+            d1.value + d2.value + d3.value == remainingScore
             ? results.add([d1, d2, d3])
             : null;
         })
@@ -630,31 +648,19 @@ export default function useMatch() {
     return isNaN(parsed) ? 0 : parsed;
   };
 
-  const AddThrownDartsToCheckOut = (value: number) => {
-    if (!match) return;
-    // Frissítsd a leg `thrownDartsToCheckOut` értékét
-    const updatedLegs = match.legs.map((leg, idx) =>
-      idx === match.currentLegIndex
-        ? { ...leg, thrownDartsToCheckOut: value }
-        : leg
-    );
-
-    const updatedMatch: Match = {
-      ...match,
-      legs: updatedLegs,
-    };
-
-    saveMatch(updatedMatch);
-  };
-
-  const GetPlayerScores = (teamIndex: number, playerIndex: number | null) => {
+  const GetPlayerMatchScores = (teamIndex: number, playerIndex: number | null) => {
     if (!match || match.currentLegIndex === undefined || playerIndex === null)
       return;
 
-    return match.legs[match.currentLegIndex].legScoreHistory.filter(
-      (score) =>
-        score.teamId == teamIndex && score.playerId.playerId == playerIndex
-    );
+    const result:Throw[] = [];
+
+    match.legs.map((leg) => leg.legScoreHistory.map((score) => {
+      if (score.teamId == teamIndex && score.playerId.playerId == playerIndex) {
+        result.push(score);
+      }
+    }))
+
+    return result;
   };
 
   return {
@@ -676,7 +682,7 @@ export default function useMatch() {
     BiggestLegScorePlayer,
     BiggestMatchScorePlayer,
     GetThrownDartsToCheckOut,
-    GetPlayerScores,
+    GetPlayerMatchScores,
     GetWinner,
     GetCheckOuts2,
   };
